@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Школьный виджет</string>
+    <string name="widget_description">Текущий и следующий урок</string>
+</resources>
