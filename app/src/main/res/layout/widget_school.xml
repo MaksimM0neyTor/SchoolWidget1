@@ -6,6 +6,18 @@
     android:padding="12dp"
     android:background="@drawable/widget_bg">
 
+    <TextView
+        android:id="@+id/day_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Среда • 23 декабря"
+        android:textColor="#A0BDAE"
+        android:textSize="11sp"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="end"
+        android:includeFontPadding="false"
+        android:layout_marginBottom="5dp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -15,101 +27,132 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1.12"
+            android:layout_weight="1.18"
             android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingEnd="8dp">
+            android:paddingEnd="10dp">
 
             <TextView
                 android:id="@+id/current_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="СЕЙЧАС УРОК:"
-                android:textColor="#9AB9AA"
-                android:textSize="11sp"
+                android:text="СЕЙЧАС УРОК"
+                android:textColor="#A8C6B4"
+                android:textSize="10sp"
                 android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.04"/>
+                android:letterSpacing="0.045"
+                android:includeFontPadding="false" />
 
             <TextView
                 android:id="@+id/current_subject"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Физика"
-                android:textColor="#E5F3EA"
-                android:textSize="22sp"
-                android:maxLines="1"
+                android:textColor="#F0F7F2"
+                android:textSize="21sp"
+                android:maxLines="2"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
-                android:layout_marginTop="3dp"/>
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="0.96"
+                android:layout_marginTop="3dp" />
+
+            <TextView
+                android:id="@+id/current_teacher"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Кабанова Наталья Владимировна"
+                android:textColor="#B8D0C2"
+                android:textSize="10sp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="0.95"
+                android:layout_marginTop="2dp" />
 
             <TextView
                 android:id="@+id/current_time"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="10:20 — 11:05"
-                android:textColor="#A8C6B4"
+                android:text="10:20 — 11:00"
+                android:textColor="#B1CABC"
                 android:textSize="11sp"
-                android:layout_marginTop="2dp"/>
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:layout_marginTop="3dp" />
 
             <TextView
                 android:id="@+id/countdown"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Осталось 18 мин."
-                android:textColor="#7ED6A5"
+                android:text="До конца: 35 мин"
+                android:textColor="#8FE0B2"
                 android:textSize="14sp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
-                android:layout_marginTop="5dp"/>
+                android:includeFontPadding="false"
+                android:layout_marginTop="4dp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="0.88"
+            android:layout_weight="0.92"
             android:orientation="vertical"
             android:gravity="center_vertical"
-            android:padding="11dp"
+            android:padding="10dp"
             android:background="@drawable/next_bg">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="ДАЛЬШЕ"
-                android:textColor="#A8C6B4"
+                android:textColor="#C0D8C9"
                 android:textSize="10sp"
                 android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.05"/>
+                android:letterSpacing="0.06"
+                android:includeFontPadding="false" />
 
             <TextView
                 android:id="@+id/next_subject"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Информатика"
-                android:textColor="#E5F3EA"
-                android:textSize="16sp"
+                android:textColor="#F0F7F2"
+                android:textSize="17sp"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="2"
                 android:ellipsize="end"
-                android:layout_marginTop="6dp"/>
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="0.96"
+                android:layout_marginTop="5dp" />
+
+            <TextView
+                android:id="@+id/next_teacher"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Смирнов Алексей Евгеньевич"
+                android:textColor="#D0E2D6"
+                android:textSize="9sp"
+                android:fontFamily="sans-serif"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:lineSpacingMultiplier="0.95"
+                android:layout_marginTop="3dp" />
 
             <TextView
                 android:id="@+id/next_time"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="11:20 — 12:05"
-                android:textColor="#A8C6B4"
+                android:text="11:20 — 12:00"
+                android:textColor="#C0D8C9"
                 android:textSize="10sp"
-                android:layout_marginTop="4dp"/>
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false"
+                android:layout_marginTop="4dp" />
         </LinearLayout>
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/day_line"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Среда • 23 декабря"
-        android:textColor="#83A997"
-        android:textSize="10sp"
-        android:gravity="end"
-        android:layout_marginTop="5dp"/>
 </LinearLayout>

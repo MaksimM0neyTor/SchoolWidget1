@@ -2,7 +2,6 @@ package ru.schoolwidget
 
 import android.content.Context
 import android.widget.RemoteViews
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -12,14 +11,19 @@ object WidgetLogic {
         val now = LocalDateTime.now()
         val date = now.toLocalDate()
         val dayName = when (date.dayOfWeek.value) {
-            1 -> "Понедельник"; 2 -> "Вторник"; 3 -> "Среда"
-            4 -> "Четверг"; 5 -> "Пятница"; 6 -> "Суббота"; else -> "Воскресенье"
+            1 -> "Понедельник"
+            2 -> "Вторник"
+            3 -> "Среда"
+            4 -> "Четверг"
+            5 -> "Пятница"
+            6 -> "Суббота"
+            else -> "Воскресенье"
         }
         val dateText = "$dayName • ${date.format(DateTimeFormatter.ofPattern("d MMMM"))}"
         views.setTextViewText(R.id.day_line, dateText)
 
         if (Schedule.isHoliday(date)) {
-            showStatus(views, "Каникулы", "Занятий нет", "Хорошего отдыха!", "—", "Каникулы")
+            showStatus(views, "Праздничный выходной", "Занятий нет", "Сегодня уроков нет", "—", "Отдых")
             return
         }
 
@@ -29,46 +33,79 @@ object WidgetLogic {
             return
         }
 
-        val current = lessons.firstOrNull { !now.toLocalTime().isBefore(it.start) && now.toLocalTime().isBefore(it.end) }
-        val next = lessons.firstOrNull { now.toLocalTime().isBefore(it.start) }
+        val nowTime = now.toLocalTime()
+        val current = lessons.firstOrNull { !nowTime.isBefore(it.start) && nowTime.isBefore(it.end) }
+        val next = lessons.firstOrNull { nowTime.isBefore(it.start) }
 
         if (current != null) {
-            val mins = ChronoUnit.MINUTES.between(now, date.atTime(current.end)).coerceAtLeast(0)
-            views.setTextViewText(R.id.current_label, "СЕЙЧАС УРОК:")
-            views.setTextViewText(R.id.current_subject, current.subject)
-            views.setTextViewText(R.id.current_time, "${Schedule.formatTime(current.start)} — ${Schedule.formatTime(current.end)}")
-            views.setTextViewText(R.id.countdown, Schedule.remainingText(mins))
+            val minutesLeft = ChronoUnit.MINUTES.between(now, date.atTime(current.end)).coerceAtLeast(0)
+            views.setTextViewText(R.id.current_label, "СЕЙЧАС УРОК")
+            setCurrentLesson(views, current)
+            views.setTextViewText(R.id.countdown, "До конца: ${Schedule.formatDuration(minutesLeft)}")
+
             if (next != null) {
-                views.setTextViewText(R.id.next_subject, next.subject)
-                views.setTextViewText(R.id.next_time, "${Schedule.formatTime(next.start)} — ${Schedule.formatTime(next.end)}")
+                setNextLesson(views, next)
             } else {
-                views.setTextViewText(R.id.next_subject, "Уроки закончились")
-                views.setTextViewText(R.id.next_time, "Можно отдыхать")
+                setNextPanel(views, "На сегодня всё", "", "Отдыхай")
             }
             return
         }
 
         if (next != null) {
-            val mins = ChronoUnit.MINUTES.between(now, date.atTime(next.start)).coerceAtLeast(0)
-            views.setTextViewText(R.id.current_label, "СЛЕДУЮЩИЙ УРОК:")
-            views.setTextViewText(R.id.current_subject, next.subject)
-            views.setTextViewText(R.id.current_time, "${Schedule.formatTime(next.start)} — ${Schedule.formatTime(next.end)}")
-            views.setTextViewText(R.id.countdown, "Начнётся через ${mins} мин.")
+            val minutesUntil = ChronoUnit.MINUTES.between(now, date.atTime(next.start)).coerceAtLeast(0)
+            views.setTextViewText(R.id.current_label, "СЛЕДУЮЩИЙ УРОК")
+            setCurrentLesson(views, next)
+            views.setTextViewText(R.id.countdown, "Начнётся через ${Schedule.formatDuration(minutesUntil)}")
+
             val after = lessons.firstOrNull { it.start.isAfter(next.start) }
-            views.setTextViewText(R.id.next_subject, after?.subject ?: "Пока нет")
-            views.setTextViewText(R.id.next_time, after?.let { "${Schedule.formatTime(it.start)} — ${Schedule.formatTime(it.end)}" } ?: " ")
+            if (after != null) {
+                setNextLesson(views, after)
+            } else {
+                setNextPanel(views, "Пока нет", "", "Это последний урок")
+            }
             return
         }
 
-        showStatus(views, "Уроки закончились", "На сегодня", "Все занятия завершены", "—", "Отдых")
+        showStatus(views, "Уроки закончились", "На сегодня всё", "Все занятия завершены", "—", "Отдых")
     }
 
-    private fun showStatus(v: RemoteViews, label: String, subject: String, countdown: String, nextTime: String, next: String) {
-        v.setTextViewText(R.id.current_label, label.uppercase())
-        v.setTextViewText(R.id.current_subject, subject)
-        v.setTextViewText(R.id.current_time, "")
-        v.setTextViewText(R.id.countdown, countdown)
-        v.setTextViewText(R.id.next_subject, next)
-        v.setTextViewText(R.id.next_time, nextTime)
+    private fun setCurrentLesson(views: RemoteViews, lesson: Lesson) {
+        views.setTextViewText(R.id.current_subject, lesson.subject)
+        views.setTextViewText(R.id.current_teacher, lesson.teacher.orEmpty())
+        views.setTextViewText(
+            R.id.current_time,
+            "${Schedule.formatTime(lesson.start)} — ${Schedule.formatTime(lesson.end)}"
+        )
+    }
+
+    private fun setNextLesson(views: RemoteViews, lesson: Lesson) {
+        setNextPanel(
+            views,
+            lesson.subject,
+            lesson.teacher.orEmpty(),
+            "${Schedule.formatTime(lesson.start)} — ${Schedule.formatTime(lesson.end)}"
+        )
+    }
+
+    private fun setNextPanel(views: RemoteViews, subject: String, teacher: String, time: String) {
+        views.setTextViewText(R.id.next_subject, subject)
+        views.setTextViewText(R.id.next_teacher, teacher)
+        views.setTextViewText(R.id.next_time, time)
+    }
+
+    private fun showStatus(
+        views: RemoteViews,
+        label: String,
+        subject: String,
+        countdown: String,
+        nextTime: String,
+        next: String
+    ) {
+        views.setTextViewText(R.id.current_label, label.uppercase())
+        views.setTextViewText(R.id.current_subject, subject)
+        views.setTextViewText(R.id.current_teacher, "")
+        views.setTextViewText(R.id.current_time, "")
+        views.setTextViewText(R.id.countdown, countdown)
+        setNextPanel(views, next, "", nextTime)
     }
 }
